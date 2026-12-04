@@ -14,18 +14,17 @@
 
 name: Auto Label
 on:
-  # Do not use pull_request_target with actions/cache or actions/checkout.
-  pull_request_target:
-    types: [ opened, reopened, synchronize, edited ]
-
-# Add labels to Pull Requests
-permissions:
-  issues: write
-  pull-requests: write
+  pull_request:
+    branches: main
 
 jobs:
   conventional-release:
     runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.fork == false
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
     steps:
       - name: Conventional Release Labels
         uses: bcoe/conventional-release-labels@v1
@@ -34,6 +33,7 @@ jobs:
 
   label-changes:
     runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.fork == false
     permissions:
       contents: read
       pull-requests: write
