@@ -14,30 +14,33 @@
 
 name: Auto Label
 on:
-  # Do not use pull_request_target with actions/cache or actions/checkout.
-  pull_request_target:
+  pull_request:
+    branches: main
     types: [ opened, reopened, synchronize, edited ]
 
-# Add labels to Pull Requests
-permissions:
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   conventional-release:
     runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.fork == false && github.actor != 'dependabot[bot]'
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
     steps:
       - name: Conventional Release Labels
-        uses: bcoe/conventional-release-labels@v1
+        uses: bcoe/conventional-release-labels@886f696738527c7be444262c327c89436dfb95a8 # v1.3.1
         with:
           type_labels: '{"feat": "type: feature request", "fix": "type: bug", "breaking": "semver: major"}'
 
   label-changes:
     runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.fork == false && github.actor != 'dependabot[bot]'
     permissions:
       contents: read
       pull-requests: write
     steps:
-    - uses: actions/labeler@8558fd74291d67161a8a78ce36a881fa63b766a9 #v5
+    - uses: actions/labeler@8558fd74291d67161a8a78ce36a881fa63b766a9 # v5.0.0
       with:
         repo-token: "${{ secrets.GITHUB_TOKEN }}"
